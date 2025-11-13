@@ -65,19 +65,18 @@ To build a release APK:
 flutter build apk --release
 ```
 
-## 📸 Screenshots
-![Home](assets/screenshots/home.jpg)
-![HomeDark](assets/screenshots/homedark.jpg)
-![CryptoDetail](assets/screenshots/cryptodetail.jpg)
-![CryptoDetailDark](assets/screenshots/cryptodetaildark.jpg)
-![CryptoDetail1](assets/screenshots/cryptodetail1.jpg)
-
 
 ## 🔗 Important Links
 
 | Resource | Specification | Details / URL |
 | :--- | :--- | :--- |
 | **📂 GitHub Repository** | Source Code & Development | `https://github.com/Cobby-a/CryptoWalletApp.git` |
-| **🎥 Demo Video** | App Walkthrough & Features | [Google Drive Link](https://drive.google.com/file/d/1jPm9qCyqYcKCfBwsaiuyJNsYiEVtjJyj/view?usp=drive_link) |
+| **🎥 Demo Video** | App Walkthrough & Features | [Google Drive Link](https://drive.google.com/file/d/13p1D4xqmWdzze1Srdd-9dZ61Bx_yjI08/view?usp=sharing) |
 | **📥 Release APK** | Direct Android Download | [Download v1.0.0](https://github.com/Cobby-a/CryptoWalletApp/releases/download/v1.0.0/app-release.apk) |
 | **📥 Preview** | Link to Appetize.io Preview | [PreviewLink](https://appetize.io/app/b_mxxfae52hzi7niuq43umhef5u4) |
+
+
+## 📸 Screenshots
+![Home](assets/screenshots/home.jpg)![HomeDark](assets/screenshots/homedark.jpg)
+![CryptoDetail](assets/screenshots/cryptodetail.jpg)![CryptoDetailDark](assets/screenshots/cryptodetaildark.jpg)
+![CryptoDetail1](assets/screenshots/cryptodetail1.jpg)
