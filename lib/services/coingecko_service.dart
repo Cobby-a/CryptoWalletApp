@@ -1,21 +1,24 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/crypto_coin.dart';
-
 
 class CoinGeckoService {
   static const String _baseUrl = 'https://api.coingecko.com/api/v3';
   
-  static List<CryptoCoin>? _cachedCoins;
-  static DateTime? _lastFetchTime;
+  static const String _cacheKeyCoins = 'cached_coins';
+  static const String _cacheKeyTimestamp = 'cache_timestamp';
 
   Future<List<CryptoCoin>> getTopCoins({bool forceRefresh = false}) async {
-    if (!forceRefresh && 
-        _cachedCoins != null && 
-        _lastFetchTime != null &&
-        DateTime.now().difference(_lastFetchTime!) < const Duration(minutes: 2)) {
-      return _cachedCoins!;
+    final prefs = await SharedPreferences.getInstance();
+    
+    if (!forceRefresh) {
+      final cachedData = await _loadFromCache(prefs);
+      if (cachedData != null) {
+        debugPrint('Using cached data');
+        return cachedData;
+      }
     }
 
     try {
@@ -44,8 +47,7 @@ class CoinGeckoService {
         
         final coins = data.map((json) => CryptoCoin.fromJson(json)).toList();
         
-        _cachedCoins = coins;
-        _lastFetchTime = DateTime.now();
+        await _saveToCache(prefs, coins);
         
         debugPrint('Successfully fetched ${coins.length} coins');
         return coins;
@@ -57,12 +59,59 @@ class CoinGeckoService {
     } catch (e) {
       debugPrint('Error fetching coins: $e');
       
-      if (_cachedCoins != null) {
-        debugPrint('Using cached data');
-        return _cachedCoins!;
+      final cachedData = await _loadFromCache(prefs, ignoreExpiry: true);
+      if (cachedData != null) {
+        debugPrint('Using cached data as fallback');
+        return cachedData;
       }
       
       rethrow;
+    }
+  }
+
+  Future<List<CryptoCoin>?> _loadFromCache(
+    SharedPreferences prefs, {
+    bool ignoreExpiry = false,
+  }) async {
+    try {
+      final cachedJson = prefs.getString(_cacheKeyCoins);
+      final timestamp = prefs.getInt(_cacheKeyTimestamp);
+      
+      if (cachedJson == null || timestamp == null) {
+        return null;
+      }
+
+      if (!ignoreExpiry) {
+        final cacheTime = DateTime.fromMillisecondsSinceEpoch(timestamp);
+        final age = DateTime.now().difference(cacheTime);
+        
+        if (age.inMinutes > 2) {
+          debugPrint('Cache expired (${age.inMinutes} minutes old)');
+          return null;
+        }
+      }
+
+      final List<dynamic> jsonList = json.decode(cachedJson);
+      final coins = jsonList.map((json) => CryptoCoin.fromJson(json)).toList();
+      
+      return coins;
+    } catch (e) {
+      debugPrint('Error loading cache: $e');
+      return null;
+    }
+  }
+
+  Future<void> _saveToCache(SharedPreferences prefs, List<CryptoCoin> coins) async {
+    try {
+      final jsonList = coins.map((coin) => coin.toJson()).toList();
+      final jsonString = json.encode(jsonList);
+      
+      await prefs.setString(_cacheKeyCoins, jsonString);
+      await prefs.setInt(_cacheKeyTimestamp, DateTime.now().millisecondsSinceEpoch);
+      
+      debugPrint('Data cached successfully');
+    } catch (e) {
+      debugPrint('Error saving cache: $e');
     }
   }
 
@@ -161,9 +210,14 @@ class CoinGeckoService {
     }
   }
 
-  void clearCache() {
-    _cachedCoins = null;
-    _lastFetchTime = null;
-    debugPrint('Cache cleared');
+  Future<void> clearCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_cacheKeyCoins);
+      await prefs.remove(_cacheKeyTimestamp);
+      debugPrint('Cache cleared');
+    } catch (e) {
+      debugPrint('Error clearing cache: $e');
+    }
   }
 }
